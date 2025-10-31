@@ -1,0 +1,46 @@
+{% load static %}
+<nav class="navbar">
+    <div class="container">
+        <div class="navbar-brand">
+            <a href="{% url 'home' %}" class="logo">
+                <span class="logo-icon">🛒</span>
+                <span class="logo-text">ShopHub</span>
+            </a>
+        </div>
+        
+        <button class="mobile-menu-toggle" aria-label="Toggle menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        
+        <div class="navbar-menu">
+            <div class="navbar-center">
+                <form action="{% url 'product-list' %}" method="get" class="search-form">
+                    <input type="search" name="q" placeholder="Search products..." value="{{ search_query|default:'' }}">
+                    <button type="submit">🔍</button>
+                </form>
+            </div>
+            
+            <div class="navbar-right">
+                <a href="{% url 'product-list' %}" class="nav-link">All Products</a>
+                
+                <div class="dropdown">
+                    <button class="dropdown-toggle">Categories ▼</button>
+                    <div class="dropdown-menu">
+                        {% for category in all_categories %}
+                            <a href="{% url 'category-products' category.slug %}" class="dropdown-item">
+                                {{ category.name }}
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <a href="#" class="nav-link cart-link">
+                    <span>🛒</span>
+                    <span class="cart-count">0</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>

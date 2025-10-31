@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static shop_tags %}
+
+{% block title %}{{ category.name }} - ShopHub{% endblock %}
+
+{% block content %}
+<section class="category-section">
+    <div class="container">
+        <div class="page-header">
+            <h1>{{ category.name }}</h1>
+            {% if category.description %}
+                <p>{{ category.description }}</p>
+            {% endif %}
+            <p class="results-count">{{ page_obj.paginator.count }} products</p>
+        </div>
+        
+        {% if page_obj.object_list %}
+            <div class="products-grid">
+                {% for product in page_obj %}
+                    {% include 'shop/partials/product_card.html' with product=product %}
+                {% endfor %}
+            </div>
+            
+            {% if page_obj.has_other_pages %}
+                <div class="pagination">
+                    {% if page_obj.has_previous %}
+                        <a href="?page={{ page_obj.previous_page_number }}" class="page-link">‹ Previous</a>
+                    {% endif %}
+                    
+                    <span class="page-current">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                    
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}" class="page-link">Next ›</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% else %}
+            <p class="no-products">No products in this category.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

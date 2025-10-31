@@ -1,0 +1,46 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Home - User Management{% endblock %}
+
+{% block content %}
+<div class="card" style="text-align: center;">
+    <h1 style="color: #667eea; margin-bottom: 1rem;">Welcome to User Management System</h1>
+    
+    {% if user.is_authenticated %}
+        <p style="font-size: 1.2rem; margin-bottom: 2rem;">
+            Hello, <strong>{{ user.username }}</strong>! 👋
+        </p>
+        <a href="{% url 'profile' %}" class="btn btn-primary">View Profile</a>
+    {% else %}
+        <p style="font-size: 1.2rem; margin-bottom: 2rem;">
+            Please register or login to access your profile.
+        </p>
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+            <a href="{% url 'register' %}" class="btn btn-primary">Register</a>
+            <a href="{% url 'login' %}" class="btn btn-secondary">Login</a>
+        </div>
+    {% endif %}
+    
+    <div style="margin-top: 3rem; padding-top: 2rem; border-top: 2px solid #f0f0f0;">
+        <h3 style="color: #555; margin-bottom: 1rem;">Features</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; text-align: left;">
+            <div style="padding: 1rem; background: #f8f9fa; border-radius: 5px;">
+                <h4 style="color: #667eea;">🔐 User Registration</h4>
+                <p style="color: #666;">Create a new account with email validation</p>
+            </div>
+            <div style="padding: 1rem; background: #f8f9fa; border-radius: 5px;">
+                <h4 style="color: #667eea;">🔑 Secure Login</h4>
+                <p style="color: #666;">Django authentication system</p>
+            </div>
+            <div style="padding: 1rem; background: #f8f9fa; border-radius: 5px;">
+                <h4 style="color: #667eea;">👤 User Profile</h4>
+                <p style="color: #666;">View and update your profile information</p>
+            </div>
+            <div style="padding: 1rem; background: #f8f9fa; border-radius: 5px;">
+                <h4 style="color: #667eea;">📷 Avatar Upload</h4>
+                <p style="color: #666;">Upload and manage your profile picture</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

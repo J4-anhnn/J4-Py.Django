@@ -1,0 +1,33 @@
+version: '3.9'
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: usermgmt_db
+      POSTGRES_USER: usermgmt_user
+      POSTGRES_PASSWORD: usermgmt_pass123
+    ports:
+      - "5434:5432"
+    volumes:
+      - pgdata_day3:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U usermgmt_user -d usermgmt_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+  
+  web:
+    build: .
+    command: bash -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "8002:8000"
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata_day3:

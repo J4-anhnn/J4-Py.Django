@@ -1,0 +1,32 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}Categories - Simple Blog{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>All Categories</h2>
+    {% if user.is_authenticated %}
+        <a href="{% url 'blog:category_create' %}" class="btn btn-primary">Create New Category</a>
+    {% endif %}
+</div>
+
+<div class="category-grid">
+    {% if categories %}
+        {% for category in categories %}
+            <div class="category-card">
+                <h3><a href="{% url 'blog:category_detail' category.slug %}">{{ category.name }}</a></h3>
+                <p>{{ category.description|truncatewords:20 }}</p>
+                <p class="meta">{{ category.post_count }} post{{ category.post_count|pluralize }}</p>
+                {% if user.is_authenticated %}
+                    <div class="actions">
+                        <a href="{% url 'blog:category_update' category.slug %}" class="btn btn-sm">Edit</a>
+                        <a href="{% url 'blog:category_delete' category.slug %}" class="btn btn-sm btn-danger">Delete</a>
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No categories available yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

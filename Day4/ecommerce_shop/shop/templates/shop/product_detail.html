@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% load static shop_tags %}
+
+{% block title %}{{ product.name }} - ShopHub{% endblock %}
+
+{% block content %}
+<section class="product-detail-section">
+    <div class="container">
+        <nav class="breadcrumb">
+            <a href="{% url 'home' %}">Home</a> /
+            <a href="{% url 'category-products' product.category.slug %}">{{ product.category.name }}</a> /
+            <span>{{ product.name }}</span>
+        </nav>
+        
+        <div class="product-detail-grid">
+            <div class="product-image-large">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                {% else %}
+                    <img src="{% static 'shop/images/placeholder.png' %}" alt="No image">
+                {% endif %}
+            </div>
+            
+            <div class="product-detail-info">
+                <span class="category-badge">{{ product.category.name }}</span>
+                <h1>{{ product.name }}</h1>
+                
+                <div class="price-box">
+                    <span class="price">{{ product.price|currency }}</span>
+                    <span class="stock-status {% if product.is_in_stock %}in-stock{% else %}out-of-stock{% endif %}">
+                        {{ product.stock_status }}
+                    </span>
+                </div>
+                
+                <div class="product-description">
+                    <h3>Description</h3>
+                    <p>{{ product.description|linebreaks }}</p>
+                </div>
+                
+                <div class="product-meta">
+                    <p><strong>Category:</strong> <a href="{% url 'category-products' product.category.slug %}">{{ product.category.name }}</a></p>
+                    <p><strong>Stock:</strong> {{ product.stock }} units</p>
+                    <p><strong>Added:</strong> {{ product.created_at|date:"F d, Y" }}</p>
+                </div>
+                
+                {% if product.is_in_stock %}
+                    <button class="btn btn-primary btn-lg add-to-cart" data-product-id="{{ product.id }}">
+                        Add to Cart
+                    </button>
+                {% else %}
+                    <button class="btn btn-secondary btn-lg" disabled>
+                        Out of Stock
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+        
+        {% if related_products %}
+            <div class="related-products">
+                <h2>Related Products</h2>
+                <div class="products-grid">
+                    {% for related_product in related_products %}
+                        {% include 'shop/partials/product_card.html' with product=related_product %}
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

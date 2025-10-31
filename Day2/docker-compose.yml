@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database Service
+  db:
+    image: postgres:15-alpine
+    container_name: ecommerce_db
+    volumes:
+      # Persist database data
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=ecommerce_db
+      - POSTGRES_USER=ecommerce_user
+      - POSTGRES_PASSWORD=ecommerce_pass123
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ecommerce_user -d ecommerce_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Django Web Application Service
+  web:
+    build: .
+    container_name: ecommerce_web
+    command: sh -c "python ecommerce_project/manage.py migrate && python ecommerce_project/manage.py runserver 0.0.0.0:8000"
+    volumes:
+      # Mount code để có hot-reload khi develop
+      - .:/app
+      # Persist media files
+      - media_files:/app/mediafiles
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=1
+      - SECRET_KEY=django-insecure-dev-key-change-in-production
+      - DATABASE_NAME=ecommerce_db
+      - DATABASE_USER=ecommerce_user
+      - DATABASE_PASSWORD=ecommerce_pass123
+      - DATABASE_HOST=db
+      - DATABASE_PORT=5432
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  media_files:

@@ -1,0 +1,49 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}{{ post.title }} - Simple Blog{% endblock %}
+
+{% block content %}
+<article class="post-detail">
+    <div class="post-detail-header">
+        <h2>{{ post.title }}</h2>
+        <div class="post-meta">
+            <span class="author">By {{ post.author.username }}</span>
+            <span class="date">Published on {{ post.created_at|date:"F d, Y" }}</span>
+            {% if post.updated_at != post.created_at %}
+                <span class="updated">Updated {{ post.updated_at|date:"F d, Y" }}</span>
+            {% endif %}
+            {% if post.category %}
+                <span class="category">
+                    Category: <a href="{% url 'blog:category_detail' post.category.slug %}">{{ post.category.name }}</a>
+                </span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="post-content">
+        {{ post.content|linebreaks }}
+    </div>
+
+    <div class="post-actions">
+        <a href="{% url 'blog:post_list' %}" class="btn">← Back to Posts</a>
+        {% if user.is_authenticated and post.author == user or user.is_staff %}
+            <a href="{% url 'blog:post_update' post.slug %}" class="btn btn-secondary">Edit Post</a>
+            <a href="{% url 'blog:post_delete' post.slug %}" class="btn btn-danger">Delete Post</a>
+        {% endif %}
+    </div>
+
+    {% if related_posts %}
+        <div class="related-posts">
+            <h3>Related Posts</h3>
+            <div class="related-posts-grid">
+                {% for related in related_posts %}
+                    <div class="related-post-card">
+                        <h4><a href="{% url 'blog:post_detail' related.slug %}">{{ related.title }}</a></h4>
+                        <p class="meta">{{ related.created_at|date:"M d, Y" }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+</article>
+{% endblock %}

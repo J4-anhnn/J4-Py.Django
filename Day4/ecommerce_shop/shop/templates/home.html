@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load static shop_tags %}
+
+{% block title %}Home - ShopHub{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <h1 class="hero-title">Welcome to ShopHub</h1>
+            <p class="hero-subtitle">Discover amazing products at unbeatable prices</p>
+            <a href="{% url 'product-list' %}" class="btn btn-primary btn-lg">Shop Now</a>
+        </div>
+    </div>
+</section>
+
+<section class="featured-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Featured Products</h2>
+            <a href="{% url 'product-list' %}" class="view-all">View All →</a>
+        </div>
+        
+        {% if featured_products %}
+            <div class="products-grid">
+                {% for product in featured_products %}
+                    {% include 'shop/partials/product_card.html' with product=product %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="no-products">No featured products available.</p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="categories-section">
+    <div class="container">
+        <h2>Shop by Category</h2>
+        <div class="categories-grid">
+            {% for category in all_categories %}
+                <a href="{% url 'category-products' category.slug %}" class="category-card">
+                    <h3>{{ category.name }}</h3>
+                    <span>View Products →</span>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
