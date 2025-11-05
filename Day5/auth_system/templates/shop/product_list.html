@@ -3,12 +3,132 @@
 {% block title %}Products{% endblock %}
 
 {% block content %}
-<h1>All Products</h1>
-{% for product in products %}
-    <div>
-        <h3>{{ product.name }}</h3>
-        <p>{{ product.description }}</p>
-        <p>${{ product.price }}</p>
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-cart"></i> All Products</h1>
+    {% if total_products %}
+        <span class="badge bg-primary">{{ total_products }} products</span>
+    {% endif %}
+</div>
+
+<!-- Search and Sort Bar -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-8">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control" name="q" placeholder="Search products..." value="{{ query }}">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select class="form-select" name="sort" onchange="this.form.submit()">
+                    <option value="-created_at" {% if sort == '-created_at' %}selected{% endif %}>Newest First</option>
+                    <option value="name" {% if sort == 'name' %}selected{% endif %}>Name: A-Z</option>
+                    <option value="-name" {% if sort == '-name' %}selected{% endif %}>Name: Z-A</option>
+                    <option value="price" {% if sort == 'price' %}selected{% endif %}>Price: Low to High</option>
+                    <option value="-price" {% if sort == '-price' %}selected{% endif %}>Price: High to Low</option>
+                </select>
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel"></i></button>
+            </div>
+        </form>
     </div>
-{% endfor %}
+</div>
+
+<!-- Products Grid -->
+{% if products %}
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4 mb-4">
+    {% for product in products %}
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
+            {% else %}
+                <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                    <i class="bi bi-image text-white" style="font-size: 64px;"></i>
+                </div>
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">{{ product.name }}</h5>
+                <p class="card-text text-muted small">{{ product.description|truncatewords:15 }}</p>
+                <div class="mb-2">
+                    {% if product.stock == 0 %}
+                        <span class="badge bg-danger">Out of Stock</span>
+                    {% elif product.stock < 10 %}
+                        <span class="badge bg-warning text-dark">Low Stock ({{ product.stock }})</span>
+                    {% else %}
+                        <span class="badge bg-success">In Stock ({{ product.stock }})</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-footer bg-transparent">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="h5 mb-0 text-primary">${{ product.price }}</span>
+                    {% if product.is_in_stock %}
+                        <button class="btn btn-sm btn-primary" disabled>
+                            <i class="bi bi-cart-plus"></i> Add
+                        </button>
+                    {% else %}
+                        <button class="btn btn-sm btn-secondary" disabled>
+                            <i class="bi bi-x-circle"></i> Unavailable
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if products.has_other_pages %}
+<nav aria-label="Product pagination">
+    <ul class="pagination justify-content-center">
+        {% if products.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1{% if query %}&q={{ query }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}">
+                    <i class="bi bi-chevron-double-left"></i> First
+                </a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ products.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}">
+                    <i class="bi bi-chevron-left"></i> Previous
+                </a>
+            </li>
+        {% endif %}
+
+        <li class="page-item active">
+            <span class="page-link">
+                Page {{ products.number }} of {{ products.paginator.num_pages }}
+            </span>
+        </li>
+
+        {% if products.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ products.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}">
+                    Next <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ products.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}">
+                    Last <i class="bi bi-chevron-double-right"></i>
+                </a>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="alert alert-warning">
+    <i class="bi bi-exclamation-triangle"></i> 
+    {% if query %}
+        No products found for "<strong>{{ query }}</strong>". Try a different search.
+    {% else %}
+        No products available at the moment.
+    {% endif %}
+</div>
+{% endif %}
 {% endblock %}

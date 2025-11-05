@@ -1,10 +1,141 @@
 {% extends 'base.html' %}
 
-{% block title %}Profile{% endblock %}
+{% block title %}Profile - {{ user.username }}{% endblock %}
 
 {% block content %}
-<h2>Profile</h2>
-<p>Username: {{ user.username }}</p>
-<p>Email: {{ user.email }}</p>
-<p>Name: {{ user.get_full_name }}</p>
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <!-- Profile Header -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body text-center">
+                {% if user.avatar %}
+                    <img src="{{ user.avatar.url }}" alt="Avatar" class="rounded-circle mb-3" style="width: 120px; height: 120px; object-fit: cover;">
+                {% else %}
+                    <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3" style="width: 120px; height: 120px; font-size: 48px;">
+                        <i class="bi bi-person-circle"></i>
+                    </div>
+                {% endif %}
+                <h3>{{ user.get_full_name }}</h3>
+                <p class="text-muted">@{{ user.username }}</p>
+                {% if user.is_staff %}
+                    <span class="badge bg-primary"><i class="bi bi-shield-check"></i> Staff</span>
+                {% endif %}
+                {% if user.is_superuser %}
+                    <span class="badge bg-danger"><i class="bi bi-star-fill"></i> Admin</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Profile Information -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-person-badge"></i> Profile Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-sm-4">
+                        <strong><i class="bi bi-envelope"></i> Email:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        {{ user.email }}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4">
+                        <strong><i class="bi bi-person"></i> Full Name:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        {{ user.first_name }} {{ user.last_name }}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4">
+                        <strong><i class="bi bi-telephone"></i> Phone:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        {{ user.phone|default:"Not provided" }}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4">
+                        <strong><i class="bi bi-geo-alt"></i> Address:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        {{ user.address|default:"Not provided" }}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4">
+                        <strong><i class="bi bi-calendar"></i> Joined:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        {{ user.date_joined|date:"F d, Y" }}
+                    </div>
+                </div>
+                {% if user.date_of_birth %}
+                <div class="row mb-3">
+                    <div class="col-sm-4">
+                        <strong><i class="bi bi-cake"></i> Birthday:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        {{ user.date_of_birth|date:"F d, Y" }}
+                        {% if user.age %}
+                            ({{ user.age }} years old)
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Edit Profile Form -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-pencil-square"></i> Edit Profile</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="first_name" class="form-label">First Name</label>
+                            <input type="text" class="form-control" id="first_name" name="first_name" value="{{ user.first_name }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="last_name" class="form-label">Last Name</label>
+                            <input type="text" class="form-control" id="last_name" name="last_name" value="{{ user.last_name }}">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Phone</label>
+                        <input type="tel" class="form-control" id="phone" name="phone" value="{{ user.phone }}" placeholder="+84123456789">
+                        <div class="form-text">Format: +84123456789 (9-15 digits)</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Address</label>
+                        <textarea class="form-control" id="address" name="address" rows="3">{{ user.address }}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="avatar" class="form-label">Profile Picture</label>
+                        <input type="file" class="form-control" id="avatar" name="avatar" accept="image/*">
+                        <div class="form-text">Upload a new profile picture (JPG, PNG)</div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Save Changes
+                        </button>
+                        <a href="{% url 'home' %}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}
